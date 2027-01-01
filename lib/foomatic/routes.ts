@@ -18,11 +18,11 @@ export function printerMakeSegment(id: string, manufacturer: string): string {
 export function printerHref(id: string, manufacturer: string): string {
   const normalizedId = normalizePrinterId(id)
   const make = printerMakeSegment(normalizedId, manufacturer)
-  return `/foomatic/printer/${make}/${normalizedId}`
+  return `/foomatic/printer/${encodeURIComponent(make)}/${encodeURIComponent(normalizedId)}`
 }
 
 export function driverHref(id: string): string {
-  return `/foomatic/driver/${normalizeDriverId(id)}`
+  return `/foomatic/driver/${encodeURIComponent(normalizeDriverId(id))}`
 }
 
 export function ppdViewHref(printerId: string, driverId: string): string {
@@ -35,5 +35,5 @@ export function ppdViewHref(printerId: string, driverId: string): string {
 export function ppdFilePath(printerId: string, driverId: string): string {
   const printer = normalizePrinterId(printerId)
   const driver = normalizeDriverId(driverId)
-  return `/ppds/${printer}-${driver}.ppd`
+  return `/ppds/${encodeURIComponent(printer)}-${encodeURIComponent(driver)}.ppd`
 }

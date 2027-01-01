@@ -12,18 +12,23 @@ import {
 } from "@/components/foomatic/shared"
 import { Button } from "@/components/ui/button"
 import { withBasePath } from "@/lib/foomatic/base-path"
+import {
+  sanitizeLegacyDriver,
+  sanitizeLegacyPrinter,
+  sanitizePpdPath,
+} from "@/lib/foomatic/legacy-path"
 import { ppdFilePath } from "@/lib/foomatic/routes"
 
-// Restrict to known PPD output dirs and reject ".." to prevent path traversal.
-function isValidPpdPath(path: string | null) {
-  return Boolean(path && (path.startsWith("/ppd/") || path.startsWith("/ppds/")) && !path.includes(".."))
-}
-
 function resolvePpdPath(driver: string | null, printer: string | null, rawPath: string | null) {
-  if (driver && printer) {
-    return ppdFilePath(printer, driver)
+  if (driver || printer) {
+    const safeDriver = sanitizeLegacyDriver(driver)
+    const safePrinter = sanitizeLegacyPrinter(printer)?.id ?? null
+    if (!safeDriver || !safePrinter) {
+      return null
+    }
+    return sanitizePpdPath(ppdFilePath(safePrinter, safeDriver))
   }
-  return rawPath
+  return sanitizePpdPath(rawPath)
 }
 
 function getDownloadName(path: string) {
@@ -35,13 +40,9 @@ export default function PpdViewerClient() {
   const searchParams = useSearchParams()
   const driver = searchParams.get("driver")
   const printer = searchParams.get("printer")
-  const requestedPath = useMemo(
+  const normalizedPath = useMemo(
     () => resolvePpdPath(driver, printer, searchParams.get("path")),
     [driver, printer, searchParams]
-  )
-  const normalizedPath = useMemo(
-    () => (isValidPpdPath(requestedPath) ? requestedPath : null),
-    [requestedPath]
   )
 
   const [content, setContent] = useState("")
@@ -120,7 +121,7 @@ export default function PpdViewerClient() {
               Selected file
             </p>
             <p className="mt-2 break-all font-mono text-sm text-foreground">
-              <code>{normalizedPath ?? requestedPath ?? "No PPD file selected"}</code>
+              <code>{normalizedPath ?? "No valid PPD file selected"}</code>
             </p>
           </div>
 

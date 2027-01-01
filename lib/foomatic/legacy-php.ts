@@ -1,3 +1,4 @@
+import { sanitizeLegacyDriver, sanitizeLegacyPrinter } from "@/lib/foomatic/legacy-path"
 import { ppdFilePath, ppdViewHref } from "@/lib/foomatic/routes"
 
 export interface LegacyResolution {
@@ -18,8 +19,8 @@ export function resolveLegacyPpdMatic(
     return value ?? null
   }
 
-  const driver = get("driver")
-  const printer = get("printer")
+  const driver = sanitizeLegacyDriver(get("driver"))
+  const printer = sanitizeLegacyPrinter(get("printer"))?.id ?? null
   const wantsPreview = get("show") === "1"
 
   const fallbackHref = "/foomatic/printers"

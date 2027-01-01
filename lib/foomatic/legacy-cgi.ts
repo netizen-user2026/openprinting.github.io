@@ -1,15 +1,14 @@
 import { siteConfig } from "@/config/site.config"
+import {
+  buildSafeDownloadUrl,
+  sanitizeLegacyDriver,
+  sanitizeLegacyPrinter,
+} from "@/lib/foomatic/legacy-path"
 import { driverHref, printerHref } from "@/lib/foomatic/routes"
 
 export interface LegacyCgiResolution {
   href: string
   external: boolean
-}
-
-function recnumToPrinter(recnum: string): { make: string; id: string } {
-  const id = recnum.replace(/^printer:/, "")
-  const make = id.split("-")[0]
-  return { make, id }
 }
 
 export function resolveLegacyCgi(
@@ -22,23 +21,21 @@ export function resolveLegacyCgi(
   switch (endpoint) {
     case "show_driver":
     case "execution": {
-      const driver = params.get("driver")
+      const driver = sanitizeLegacyDriver(params.get("driver"))
       return internal(driver ? driverHref(driver) : "/foomatic/drivers")
     }
     case "show_license": {
-      const driver = params.get("driver")
+      const driver = sanitizeLegacyDriver(params.get("driver"))
       return internal(driver ? `${driverHref(driver)}#license` : "/foomatic/drivers")
     }
     case "show_printer": {
-      const recnum = params.get("recnum")
-      if (!recnum) return internal("/foomatic/printers")
-      const { make, id } = recnumToPrinter(recnum)
-      return internal(printerHref(id, make))
+      const printer = sanitizeLegacyPrinter(params.get("recnum"))
+      if (!printer) return internal("/foomatic/printers")
+      return internal(printerHref(printer.id, printer.make))
     }
     case "wikish_history": {
-      const id = params.get("id")
-      if (!id) return internal("/foomatic/printers")
-      const printer = recnumToPrinter(id)
+      const printer = sanitizeLegacyPrinter(params.get("id"))
+      if (!printer) return internal("/foomatic/printers")
       return internal(printerHref(printer.id, printer.make))
     }
     case "printer_list": {
@@ -52,11 +49,8 @@ export function resolveLegacyCgi(
     case "driver_list":
       return internal("/foomatic/drivers")
     case "download": {
-      const filename = params.get("filename")
       const origin = siteConfig.destinations.legacyPrinters.replace(/\/printers\/?$/, "")
-      return external(
-        filename ? `${origin}/download/files/${filename}` : `${origin}/download/`
-      )
+      return external(buildSafeDownloadUrl(origin, params.get("filename")))
     }
     default:
       return internal("/foomatic/printers")
