@@ -76,23 +76,43 @@ export default function PrintersPage() {
   }, [totalPages, currentPage])
 
   return (
-    <>
-      <div className="relative bg-zinc-900 text-white py-24 overflow-hidden">
-        <div
-          className="absolute inset-0 bg-cover bg-right bg-no-repeat opacity-40"
-          style={{ backgroundImage: `url('${basePath}/ipp-everywhere.png')` }}
-          aria-hidden
-        />
-        <div className="absolute inset-0 bg-zinc-900/90" aria-hidden />
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-          <h1 className="text-4xl md:text-5xl font-bold mb-4">Find a Driverless Printer</h1>
-          <p className="text-xl text-white/80">
-            Browse printers that work out of the box with AirPrint™ and IPP Everywhere™.
-          </p>
-        </div>
-      </div>
+    <main className="min-h-screen bg-background text-foreground">
+      <section className="relative overflow-hidden border-b border-border/60 pt-28 pb-16 sm:pt-32 sm:pb-20">
+        <div className="absolute inset-0 bg-white/40 dark:bg-black/80" aria-hidden />
+        <div className="hero-glow hidden dark:block" aria-hidden />
+        <div className="hero-glow-blue opacity-60 dark:opacity-100" aria-hidden />
+        <div className="grid-pattern absolute inset-0" aria-hidden />
 
-      <main className="min-h-screen bg-background text-foreground pt-10 pb-16">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-8">
+            <div className="max-w-3xl">
+              <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-black/[0.12] dark:border-white/[0.1] bg-black/[0.04] dark:bg-white/[0.04] text-xs font-medium text-neutral-700 dark:text-neutral-300 mb-5">
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+                AirPrint™ &amp; IPP Everywhere™
+              </span>
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-[1.08]">
+                <span className="text-neutral-950 dark:hidden">Find a </span>
+                <span className="hidden text-gradient dark:inline">Find a </span>
+                <span className="text-gradient-blue">Driverless Printer</span>
+              </h1>
+              <p className="mt-4 max-w-2xl text-base md:text-lg leading-relaxed text-neutral-700 dark:text-neutral-400">
+                Browse printers that work out of the box with AirPrint™ and IPP Everywhere™.
+              </p>
+            </div>
+
+            <div className="hidden md:flex shrink-0 items-center justify-center rounded-2xl border border-black/[0.08] bg-white/80 p-4 shadow-sm backdrop-blur-sm dark:border-white/[0.1] dark:bg-white/[0.04]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`${basePath}/ipp-everywhere.png`}
+                alt="IPP Everywhere"
+                className="h-24 w-auto object-contain dark:invert dark:hue-rotate-180"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="pt-10 pb-16">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <p className="text-muted-foreground mb-8 max-w-3xl">
             This page shows printers that will work without any additional software because they
@@ -123,13 +143,13 @@ export default function PrintersPage() {
                 value={query}
                 onChange={handleSearch}
                 placeholder="Search by model name…"
-                className="w-full pl-9 pr-4 py-2 rounded-lg border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                className="w-full pl-9 pr-4 py-2 rounded-lg border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-ring"
               />
             </div>
             <select
               value={selectedMake}
               onChange={handleMakeChange}
-              className="py-2 pl-3 pr-8 rounded-lg border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+              className="py-2 pl-3 pr-8 rounded-lg border border-border bg-card text-sm focus:outline-none focus:ring-2 focus:ring-ring"
             >
               <option value="">All Makes</option>
               {makes.map((make) => (
@@ -141,7 +161,7 @@ export default function PrintersPage() {
             </span>
           </div>
 
-          <div className="overflow-x-auto rounded-lg border border-border">
+          <div className="overflow-x-auto rounded-lg border border-border bg-card">
             <table className="w-full text-sm">
               <thead className="bg-muted/60 text-left">
                 <tr>
@@ -228,7 +248,7 @@ export default function PrintersPage() {
             </p>
           )}
         </div>
-      </main>
-    </>
+      </div>
+    </main>
   )
 }
